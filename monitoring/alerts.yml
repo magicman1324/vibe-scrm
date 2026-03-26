@@ -1,0 +1,220 @@
+# Vibe SCRM Alerting Rules
+
+groups:
+  # Application Level Alerts
+  - name: vibe-scrm-application
+    rules:
+      # High error rate
+      - alert: HighErrorRate
+        expr: |
+          rate(vibe_scrm_http_errors_total{status=~"5.."}[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "High error rate detected in Vibe SCRM backend"
+          description: "Error rate is {{ $value }} per second for 5xx errors"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-error-rate"
+
+      # HTTP 4xx error rate
+      - alert: HighClientErrorRate
+        expr: |
+          rate(vibe_scrm_http_errors_total{status=~"4.."}[5m]) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High client error rate detected"
+          description: "Client error rate is {{ $value }} per second for 4xx errors"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-client-error-rate"
+
+      # Service down
+      - alert: ServiceDown
+        expr: |
+          up{job="vibe-scrm-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "Vibe SCRM backend is down"
+          description: "Backend service has been down for 1 minute"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#service-down"
+
+      # High latency
+      - alert: HighResponseTime
+        expr: |
+          histogram_quantile(0.95, rate(vibe_scrm_http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High response time detected"
+          description: "95th percentile response time is {{ $value }} seconds"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-response-time"
+
+      # Database connection errors
+      - alert: DatabaseConnectionError
+        expr: |
+          vibe_scrm_database_status == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: database
+        annotations:
+          summary: "Database connection lost"
+          description: "Database connection has been down for 1 minute"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#database-connection-error"
+
+      # High database latency
+      - alert: HighDatabaseLatency
+        expr: |
+          vibe_scrm_database_latency_seconds > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "High database query latency"
+          description: "Database query latency is {{ $value }} seconds"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-database-latency"
+
+      # High memory usage
+      - alert: HighMemoryUsage
+        expr: |
+          vibe_scrm_memory_usage_bytes / vibe_scrm_memory_total_bytes > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value | humanizePercentage }}"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-memory-usage"
+
+      # High CPU usage
+      - alert: HighCPUUsage
+        expr: |
+          rate(process_cpu_seconds_total{job="vibe-scrm-backend"}[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value | humanizePercentage }}"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-cpu-usage"
+
+      # Order creation failure rate
+      - alert: HighOrderCreationFailureRate
+        expr: |
+          rate(vibe_scrm_order_creation_failed_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: orders
+          business_impact: high
+        annotations:
+          summary: "High order creation failure rate"
+          description: "Order creation failure rate is {{ $value | humanizePercentage }}"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#order-creation-failure"
+
+  # Infrastructure Level Alerts
+  - name: vibe-scrm-infrastructure
+    rules:
+      # Disk space
+      - alert: LowDiskSpace
+        expr: |
+          (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 < 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Disk space is below 20% on {{ $labels.mountpoint }}"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#low-disk-space"
+
+      # High disk I/O
+      - alert: HighDiskIO
+        expr: |
+          rate(node_disk_read_time_seconds_total[5m]) + rate(node_disk_write_time_seconds_total[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk I/O on {{ $labels.instance }}"
+          description: "Disk I/O utilization is {{ $value | humanizePercentage }}"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-disk-io"
+
+      # High network traffic
+      - alert: HighNetworkTraffic
+        expr: |
+          rate(node_network_receive_bytes_total[5m]) + rate(node_network_transmit_bytes_total[5m]) > 100000000  # 100 MB/s
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High network traffic on {{ $labels.instance }}"
+          description: "Network traffic is {{ $value | humanize }} bytes per second"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-network-traffic"
+
+  # Database Level Alerts
+  - name: vibe-scrm-database
+    rules:
+      # PostgreSQL connections
+      - alert: HighPostgreSQLConnections
+        expr: |
+          pg_stat_database_numbackends{datname="vibe_scrm_production"} > 90
+        for: 5m
+        labels:
+          severity: warning
+          service: postgresql
+        annotations:
+          summary: "High PostgreSQL connections"
+          description: "PostgreSQL connections for vibe_scrm_production: {{ $value }}"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-postgresql-connections"
+
+      # PostgreSQL replication lag
+      - alert: PostgreSQLReplicationLag
+        expr: |
+          pg_replication_lag > 30
+        for: 5m
+        labels:
+          severity: critical
+          service: postgresql
+        annotations:
+          summary: "PostgreSQL replication lag detected"
+          description: "Replication lag is {{ $value }} seconds"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#postgresql-replication-lag"
+
+  # Cache Level Alerts
+  - name: vibe-scrm-cache
+    rules:
+      # Redis memory usage
+      - alert: HighRedisMemoryUsage
+        expr: |
+          redis_memory_used_bytes / redis_memory_max_bytes > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "High Redis memory usage"
+          description: "Redis memory usage is {{ $value | humanizePercentage }}"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#high-redis-memory-usage"
+
+      # Redis connection errors
+      - alert: RedisConnectionErrors
+        expr: |
+          rate(redis_connections_rejected_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "Redis connection errors detected"
+          description: "Redis connection rejection rate: {{ $value }}"
+          runbook: "https://github.com/your-org/vibe-scrm/wiki/Runbook#redis-connection-errors"

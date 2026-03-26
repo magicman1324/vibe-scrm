@@ -1,0 +1,26 @@
+# Development Dockerfile for Vibe SCRM Backend
+
+FROM node:18-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Install NestJS CLI globally (optional, for development)
+RUN npm install -g @nestjs/cli
+
+# Expose port
+EXPOSE 3001
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3001/api/health || exit 1
+
+# Start development server
+CMD ["npm", "run", "start:dev"]

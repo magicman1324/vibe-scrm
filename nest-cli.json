@@ -1,0 +1,15 @@
+{
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "backend/src",
+  "projects": {
+    "backend": {
+      "type": "application",
+      "root": "backend",
+      "entryFile": "main",
+      "sourceRoot": "backend/src",
+      "compilerOptions": {
+        "tsConfigPath": "backend/tsconfig.json"
+      }
+    }
+  }
+}

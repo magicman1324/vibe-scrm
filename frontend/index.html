@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Vibe SCRM - Social Customer Relationship Management System" />
+    <meta name="keywords" content="SCRM, CRM, Customer Relationship Management, Marketing, Sales" />
+    <meta name="author" content="Vibe Team" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Title -->
+    <title>Vibe SCRM</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#1890ff" />
+
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- SEO -->
+    <meta property="og:title" content="Vibe SCRM" />
+    <meta property="og:description" content="Social Customer Relationship Management System" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://scrm.vibe.com" />
+    <meta property="og:image" content="/og-image.png" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Vibe SCRM" />
+    <meta name="twitter:description" content="Social Customer Relationship Management System" />
+    <meta name="twitter:image" content="/twitter-image.png" />
+
+    <!-- PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Preload Critical Assets -->
+    <link rel="preload" href="/src/main.tsx" as="script" />
+    <link rel="preload" href="/src/styles/global.scss" as="style" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Environment Variables -->
+    <script>
+      window.env = {
+        NODE_ENV: 'development',
+        API_URL: import.meta.env.VITE_API_URL || 'http://localhost:3001',
+        APP_NAME: import.meta.env.VITE_APP_NAME || 'Vibe SCRM',
+        APP_VERSION: import.meta.env.VITE_APP_VERSION || '1.0.0',
+        SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN || '',
+        GA_TRACKING_ID: import.meta.env.VITE_GA_TRACKING_ID || '',
+      };
+    </script>
+
+    <!-- Google Analytics (production only) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      if (window.env.NODE_ENV === 'production' && window.env.GA_TRACKING_ID) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', window.env.GA_TRACKING_ID);
+      }
+    </script>
+
+    <!-- NoScript -->
+    <noscript>
+      <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: white; z-index: 9999; padding: 20px; text-align: center;">
+        <h1>JavaScript Required</h1>
+        <p>Vibe SCRM requires JavaScript to function properly. Please enable JavaScript in your browser settings.</p>
+      </div>
+    </noscript>
+  </body>
+</html>
